@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cocochris :: portfolio</title>
+<meta name="description" content="cocochris — security & systems portfolio">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23050805'/><text x='2' y='12' font-family='monospace' font-size='11' fill='%2339ff88'>&gt;_</text></svg>">
+<style>
+  :root {
+    --bg: #050805;
+    --panel: rgba(8, 18, 10, 0.78);
+    --line: rgba(57, 255, 136, 0.18);
+    --green: #39ff88;
+    --green-dim: #1f9e55;
+    --cyan: #3ee6ff;
+    --amber: #ffb547;
+    --red: #ff4d6d;
+    --text: #c8ffd9;
+    --muted: #6f9c7e;
+    --mono: "JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, "D2Coding", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.7 var(--mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--green); color: var(--bg); }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; text-shadow: 0 0 8px var(--cyan); }
+
+  /* background layers */
+  #rain { position: fixed; inset: 0; z-index: 0; opacity: 0.22; }
+  .scanlines {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0 1px, transparent 1px 3px);
+  }
+  .vignette {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.75) 100%);
+  }
+
+  main { position: relative; z-index: 2; max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; }
+
+  /* top bar */
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    border: 1px solid var(--line); background: var(--panel); padding: 8px 14px; font-size: 12px;
+    color: var(--muted); backdrop-filter: blur(3px);
+  }
+  .topbar nav a { color: var(--muted); margin-left: 14px; }
+  .topbar nav a:hover { color: var(--green); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); margin-right: 8px; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { opacity: 0.3; } }
+
+  /* hero */
+  .hero { padding: 64px 0 40px; }
+  .ascii {
+    color: var(--green); white-space: pre; font-size: clamp(6px, 1.45vw, 13px); line-height: 1.15;
+    text-shadow: 0 0 6px rgba(57,255,136,0.6), 0 0 18px rgba(57,255,136,0.25);
+    overflow: hidden;
+  }
+  .glitch { position: relative; display: inline-block; }
+  .glitch::before, .glitch::after {
+    content: attr(data-text); position: absolute; inset: 0; white-space: pre; overflow: hidden;
+  }
+  .glitch::before { color: var(--red); transform: translate(-2px, 0); clip-path: inset(0 0 70% 0); animation: g1 3.2s infinite steps(1); opacity: .7; }
+  .glitch::after  { color: var(--cyan); transform: translate(2px, 0); clip-path: inset(60% 0 0 0); animation: g2 2.7s infinite steps(1); opacity: .7; }
+  @keyframes g1 { 0%,92%,100% { clip-path: inset(0 0 100% 0); } 93% { clip-path: inset(10% 0 60% 0); } 96% { clip-path: inset(40% 0 30% 0); } }
+  @keyframes g2 { 0%,88%,100% { clip-path: inset(100% 0 0 0); } 89% { clip-path: inset(70% 0 5% 0); } 94% { clip-path: inset(20% 0 55% 0); } }
+
+  .boot { margin-top: 28px; min-height: 9.5em; color: var(--muted); font-size: 14px; }
+  .boot .ok { color: var(--green); }
+  .boot .warn { color: var(--amber); }
+  .prompt { color: var(--green); }
+  .prompt .host { color: var(--cyan); }
+  .cursor { display: inline-block; width: 0.6em; height: 1.1em; background: var(--green); vertical-align: text-bottom; animation: blink 1s steps(1) infinite; box-shadow: 0 0 8px var(--green); }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* sections */
+  section { margin-top: 56px; }
+  .cmd { font-size: 14px; margin-bottom: 14px; }
+  .cmd::before { content: "cocochris@sec:~$ "; color: var(--green); }
+  .cmd { color: var(--text); }
+  .panel { border: 1px solid var(--line); background: var(--panel); padding: 22px; position: relative; backdrop-filter: blur(3px); }
+  .panel::before {
+    content: ""; position: absolute; top: -1px; left: -1px; width: 14px; height: 14px;
+    border-top: 2px solid var(--green); border-left: 2px solid var(--green);
+  }
+  .panel::after {
+    content: ""; position: absolute; bottom: -1px; right: -1px; width: 14px; height: 14px;
+    border-bottom: 2px solid var(--green); border-right: 2px solid var(--green);
+  }
+  h2 { font-size: 13px; letter-spacing: .2em; color: var(--muted); font-weight: 400; margin-bottom: 14px; }
+  .kv { display: grid; grid-template-columns: 120px 1fr; gap: 6px 16px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { color: var(--text); }
+  .hl { color: var(--green); }
+
+  /* skills */
+  .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 28px; }
+  .skill { font-size: 13px; }
+  .skill .bar { color: var(--green-dim); letter-spacing: -1px; }
+  .skill .bar b { color: var(--green); font-weight: 400; text-shadow: 0 0 6px var(--green); }
+  .skill .pct { color: var(--muted); float: right; }
+
+  /* projects */
+  .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .card { border: 1px solid var(--line); background: var(--panel); padding: 18px; transition: border-color .2s, transform .2s, box-shadow .2s; display: flex; flex-direction: column; gap: 10px; }
+  .card:hover { border-color: var(--green); transform: translateY(-3px); box-shadow: 0 0 24px rgba(57,255,136,.15); }
+  .card .perm { font-size: 12px; color: var(--muted); }
+  .card h3 { font-size: 17px; color: var(--green); font-weight: 600; }
+  .card p { font-size: 13px; color: var(--text); opacity: .85; flex: 1; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 11px; padding: 1px 8px; border: 1px solid var(--line); color: var(--cyan); }
+  .tag.lock { color: var(--amber); border-color: rgba(255,181,71,.35); }
+
+  /* terminal */
+  .term { font-size: 14px; }
+  .term-out { max-height: 320px; overflow-y: auto; margin-bottom: 8px; white-space: pre-wrap; }
+  .term-out .err { color: var(--red); }
+  .term-out .dim { color: var(--muted); }
+  .term-line { display: flex; gap: 8px; align-items: center; }
+  .term-line input {
+    flex: 1; background: transparent; border: 0; outline: 0; color: var(--text); font: inherit; caret-color: var(--green);
+  }
+
+  footer { margin-top: 64px; text-align: center; font-size: 12px; color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    #rain { display: none; }
+  }
+  @media (max-width: 560px) {
+    .kv { grid-template-columns: 1fr; }
+    .kv dt { margin-top: 6px; }
+    .topbar nav a { margin-left: 10px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<main>
+  <div class="topbar">
+    <span><span class="dot"></span>SECURE CHANNEL :: <span id="clock">--:--:--</span></span>
+    <nav>
+      <a href="#whoami">whoami</a>
+      <a href="#skills">skills</a>
+      <a href="#projects">projects</a>
+      <a href="#shell">shell</a>
+      <a href="#contact">contact</a>
+    </nav>
+  </div>
+
+  <header class="hero">
+<div class="ascii glitch" data-text="  ____ ___   ____ ___   ____ _   _ ____  ___ ____
+ / ___/ _ \ / ___/ _ \ / ___| | | |  _ \|_ _/ ___|
+| |  | | | | |  | | | | |   | |_| | |_) || |\___ \
+| |__| |_| | |__| |_| | |___|  _  |  _ < | | ___) |
+ \____\___/ \____\___/ \____|_| |_|_| \_\___|____/">  ____ ___   ____ ___   ____ _   _ ____  ___ ____
+ / ___/ _ \ / ___/ _ \ / ___| | | |  _ \|_ _/ ___|
+| |  | | | | |  | | | | |   | |_| | |_) || |\___ \
+| |__| |_| | |__| |_| | |___|  _  |  _ < | | ___) |
+ \____\___/ \____\___/ \____|_| |_|_| \_\___|____/</div>
+    <div class="boot" id="boot" aria-live="polite"></div>
+  </header>
+
+  <section id="whoami">
+    <div class="cmd">whoami</div>
+    <div class="panel">
+      <h2>// IDENTITY</h2>
+      <dl class="kv">
+        <dt>handle</dt><dd class="hl">cocochris</dd>
+        <dt>role</dt><dd>Security Researcher &amp; Systems Developer</dd>
+        <dt>focus</dt><dd>취약점 분석 · 침해 대응 · Rust 시스템 프로그래밍</dd>
+        <dt>status</dt><dd><span class="hl">● online</span> — 새로운 프로젝트와 협업에 열려 있습니다</dd>
+        <dt>motto</dt><dd>"Break it to understand it. Fix it to own it."</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="cmd">cat /etc/skills.conf</div>
+    <div class="panel">
+      <h2>// LOADED MODULES</h2>
+      <div class="skills" id="skillList"></div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="cmd">ls -la ~/projects</div>
+    <div class="projects">
+      <article class="card">
+        <span class="perm">drwx------ &nbsp;rust</span>
+        <h3>jupjup</h3>
+        <p>Rust로 작성 중인 시스템 프로젝트. 성능과 메모리 안전성을 함께 잡는 것을 목표로 합니다.</p>
+        <div class="tags"><span class="tag">Rust</span><span class="tag lock">private</span></div>
+      </article>
+      <article class="card">
+        <span class="perm">drwx------ &nbsp;research</span>
+        <h3>Vulnerability Response Reports</h3>
+        <p>CVE 취약점 분석 및 대응 보고서. 영향 범위 분석, 재현, 완화 방안 정리.</p>
+        <div class="tags"><span class="tag">CVE</span><span class="tag">Incident Response</span><span class="tag lock">private</span></div>
+      </article>
+      <article class="card">
+        <span class="perm">drwxr-xr-x &nbsp;web</span>
+        <h3>cocochrispark.github.io</h3>
+        <p>지금 보고 계신 이 사이트. 의존성 없는 순수 HTML/CSS/JS 터미널 테마 포트폴리오.</p>
+        <div class="tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JS</span>
+          <a class="tag" href="https://github.com/cocochrispark/cocochrispark.github.io">source ↗</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="shell">
+    <div class="cmd">./interactive_shell</div>
+    <div class="panel term" id="term">
+      <div class="term-out" id="termOut"><span class="dim">Type 'help' to list commands.</span>
+</div>
+      <div class="term-line">
+        <span class="prompt">guest@<span class="host">cocochris</span>:~$</span>
+        <input id="termIn" type="text" autocomplete="off" spellcheck="false" aria-label="터미널 명령 입력">
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="cmd">cat contact.txt</div>
+    <div class="panel">
+      <h2>// ESTABLISH CONNECTION</h2>
+      <dl class="kv">
+        <dt>email</dt><dd><a href="mailto:cocochrispark@gmail.com">cocochrispark@gmail.com</a></dd>
+        <dt>github</dt><dd><a href="https://github.com/cocochrispark">github.com/cocochrispark</a></dd>
+      </dl>
+    </div>
+  </section>
+
+  <footer>
+    <p>&lt;/&gt; crafted in the dark by cocochris · <span id="year"></span></p>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* clock + year */
+  const clock = document.getElementById('clock');
+  const tick = () => clock.textContent = new Date().toTimeString().slice(0, 8);
+  tick(); setInterval(tick, 1000);
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* matrix rain */
+  const c = document.getElementById('rain');
+  if (!reduce) {
+    const ctx = c.getContext('2d');
+    const chars = 'アイウエオカキクケコサシスセソ01ABCDEF<>/{}#$%&*'.split('');
+    let cols, drops, size = 16;
+    const resize = () => {
+      c.width = innerWidth; c.height = innerHeight;
+      cols = Math.floor(c.width / size);
+      drops = Array.from({ length: cols }, () => Math.random() * -50);
+    };
+    resize(); addEventListener('resize', resize);
+    const draw = () => {
+      ctx.fillStyle = 'rgba(5, 8, 5, 0.08)';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.font = size + 'px monospace';
+      for (let i = 0; i < cols; i++) {
+        const ch = chars[(Math.random() * chars.length) | 0];
+        ctx.fillStyle = Math.random() > 0.975 ? '#c8ffd9' : '#39ff88';
+        ctx.fillText(ch, i * size, drops[i] * size);
+        if (drops[i] * size > c.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    };
+    setInterval(draw, 55);
+  }
+
+  /* boot sequence */
+  const boot = document.getElementById('boot');
+  const lines = [
+    ['[ <span class="ok">OK</span> ] Initializing secure kernel modules...', 0],
+    ['[ <span class="ok">OK</span> ] Mounting /home/cocochris', 0],
+    ['[ <span class="ok">OK</span> ] Loading exploit-research toolkit', 0],
+    ['[ <span class="warn">!!</span> ] Intrusion detected: <span class="hl">friendly visitor</span> — access granted', 0],
+    ['', 0],
+  ];
+  const finalLine = '<span class="prompt">cocochris@<span class="host">sec</span>:~$</span> echo "welcome, hacker." <span class="cursor"></span>';
+  if (reduce) {
+    boot.innerHTML = lines.map(l => l[0]).join('<br>') + finalLine;
+  } else {
+    let i = 0;
+    const next = () => {
+      if (i < lines.length) {
+        boot.innerHTML += lines[i][0] + '<br>';
+        i++; setTimeout(next, 280 + Math.random() * 260);
+      } else {
+        boot.innerHTML += finalLine;
+      }
+    };
+    setTimeout(next, 400);
+  }
+
+  /* skills as ascii bars */
+  const skills = [
+    ['Vulnerability Analysis', 90], ['Incident Response', 85],
+    ['Rust', 75], ['Linux / Shell', 85],
+    ['Web Security', 80], ['Reverse Engineering', 65],
+  ];
+  const list = document.getElementById('skillList');
+  skills.forEach(([name, pct]) => {
+    const n = 20, full = Math.round(pct / 100 * n);
+    const el = document.createElement('div');
+    el.className = 'skill';
+    el.innerHTML = `${name}<span class="pct">${pct}%</span><br><span class="bar">[<b>${'█'.repeat(full)}</b>${'░'.repeat(n - full)}]</span>`;
+    list.appendChild(el);
+  });
+
+  /* interactive shell */
+  const out = document.getElementById('termOut');
+  const input = document.getElementById('termIn');
+  const esc = s => s.replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]));
+  const cmds = {
+    help: () => 'available: whoami, skills, projects, contact, github, date, clear, sudo, hack',
+    whoami: () => 'cocochris — Security Researcher & Systems Developer',
+    skills: () => skills.map(([n, p]) => `  ${n.padEnd(24)} ${p}%`).join('\n'),
+    projects: () => '  jupjup/              [private]  Rust\n  vuln-reports/        [private]  CVE analysis\n  cocochrispark.github.io/        this site',
+    contact: () => 'email:  cocochrispark@gmail.com\ngithub: github.com/cocochrispark',
+    github: () => { open('https://github.com/cocochrispark', '_blank', 'noopener'); return 'opening github...'; },
+    date: () => new Date().toString(),
+    sudo: () => '<span class="err">guest is not in the sudoers file. This incident will be reported.</span>',
+    hack: () => 'access level insufficient... nice try 😉',
+  };
+  const print = html => { out.innerHTML += html + '\n'; out.scrollTop = out.scrollHeight; };
+  input.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const raw = input.value.trim(); input.value = '';
+    print(`<span class="prompt">guest@<span class="host">cocochris</span>:~$</span> ${esc(raw)}`);
+    if (!raw) return;
+    const name = raw.split(/\s+/)[0].toLowerCase();
+    if (name === 'clear') { out.innerHTML = ''; return; }
+    const fn = cmds[name];
+    const res = fn ? fn() : `<span class="err">command not found: ${esc(name)}</span>`;
+    print(fn && name !== 'sudo' ? esc(res) : res);
+  });
+  document.getElementById('term').addEventListener('click', () => input.focus());
+})();
+</script>
+</body>
+</html>
